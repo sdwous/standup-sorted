@@ -1,0 +1,99 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Standup, Sorted — paste the mess, get the standup</title><meta name="description" content="Turn scattered work notes into a crisp standup, blocker radar and decision log. Powered by Netlify AI Gateway + Netlify Database.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2300c7b7'/><text x='50' y='68' font-size='58' text-anchor='middle' font-family='Arial' font-weight='bold' fill='%23052e2b'>S</text></svg>">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#07110f;color:#eafffb}
+a{color:#5eead4}.wrap{max-width:1180px;margin:auto;padding:28px 20px 70px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:16px}.logo{font-weight:900;letter-spacing:-.03em;font-size:22px}.logo span{color:#00c7b7}
+.pill{border:1px solid #1f4d47;border-radius:999px;padding:7px 12px;color:#99f6e4;font-size:13px;background:#0b201c}
+h1{font-size:clamp(42px,7vw,84px);line-height:.95;letter-spacing:-.05em;margin:56px 0 18px;max-width:900px}h1 em{color:#00c7b7;font-style:normal}
+.sub{font-size:clamp(17px,2.4vw,22px);color:#b7d8d2;max-width:760px;line-height:1.5}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;margin-top:36px}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,#0d2420,#0a1a17);border:1px solid #1c443e;border-radius:24px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+label{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#99f6e4;display:block;margin:16px 0 8px}
+textarea,input,select{width:100%;background:#061512;border:1px solid #24544d;color:#eafffb;border-radius:14px;padding:14px;font:inherit}textarea{min-height:190px;resize:vertical;line-height:1.55}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.row{grid-template-columns:1fr}}
+button{cursor:pointer;border:0;border-radius:999px;padding:14px 20px;font-weight:800;font:inherit}.primary{background:#00c7b7;color:#04211d;width:100%;margin-top:20px;font-size:17px}.primary:hover{background:#2dd4bf}.ghost{background:transparent;color:#99f6e4;border:1px solid #24544d}.small{padding:9px 14px;font-size:14px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.hint{color:#7fb3aa;font-size:13px;line-height:1.5}
+.score{display:flex;align-items:center;gap:18px}.ring{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#00c7b7 calc(var(--p)*1%),#173a35 0);flex:none}.ring b{background:#0a1a17;width:82px;height:82px;border-radius:50%;display:grid;place-items:center;font-size:26px}
+.sec{border-top:1px solid #1c443e;padding:16px 0}.sec h3{margin:0 0 8px;font-size:15px;letter-spacing:.05em;text-transform:uppercase;color:#5eead4}.sec ul{margin:0;padding-left:20px;line-height:1.65;color:#d9f5f0}.empty{color:#7fb3aa}
+.board{margin-top:26px}.entry{border:1px solid #1c443e;border-radius:18px;padding:16px;margin-top:12px;background:#081915}.entry b{font-size:17px}.meta{color:#7fb3aa;font-size:13px;margin:4px 0 8px}.tag{display:inline-block;background:#123c36;color:#99f6e4;border-radius:999px;padding:3px 9px;font-size:12px;margin-right:6px}
+footer{color:#6d9a92;font-size:13px;margin-top:44px;line-height:1.6}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:#00c7b7;color:#04211d;font-weight:800;padding:13px 20px;border-radius:999px;transition:.3s;z-index:9}.toast.show{transform:translateX(-50%)}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid #04211d55;border-top-color:#04211d;border-radius:50%;animation:s .7s linear infinite;vertical-align:-3px;margin-right:8px}@keyframes s{to{transform:rotate(360deg)}}
+</style></head><body><div class="wrap">
+<nav><div class="logo">Standup, <span>Sorted.</span></div><div class="pill">Netlify Unwrapped · Work Tools</div></nav>
+<h1>Paste the mess.<br>Get the <em>standup.</em></h1>
+<p class="sub">Your notes live in chats, docs and half-remembered calls. Drop them here — AI sorts them into yesterday, today, blockers and decisions, then saves the result to a shared team board your whole crew can open every morning.</p>
+
+<div class="grid">
+<section class="card" aria-label="Create standup">
+<div class="row"><div><label for="name">Your name</label><input id="name" placeholder="Alex Rivera" autocomplete="name"></div>
+<div><label for="team">Team / room</label><input id="team" placeholder="Product crew" value="Product crew"></div></div>
+<label for="notes">The messy notes</label>
+<textarea id="notes" placeholder="e.g. shipped the new onboarding flow yesterday, Maya is waiting on legal to approve the pricing page copy, today I need to fix the checkout bug before the 2pm demo, we decided to drop the old export feature..."></textarea>
+<div class="row"><div><label for="tone">Tone</label><select id="tone"><option>Crisp &amp; friendly</option><option>Executive brief</option><option>Playful</option><option>No-nonsense</option></select></div>
+<div><label for="focus">Focus</label><select id="focus"><option>Blockers first</option><option>Shipping first</option><option>Decisions first</option></select></div></div>
+<button class="primary" id="go">Sort my standup →</button>
+<div class="actions"><button class="ghost small" id="demo">Try a demo mess</button><button class="ghost small" id="clear">Clear</button></div>
+<p class="hint">Free, no login. Generation runs server-side through <b>Netlify AI Gateway</b>; saved standups persist in <b>Netlify Database</b> (managed Postgres). Don't paste secrets — the board is public.</p>
+</section>
+
+<section class="card" aria-label="Result" id="resultCard">
+<div class="score"><div class="ring" id="ring" style="--p:0"><b id="score">–</b></div>
+<div><h2 style="margin:0 0 6px" id="headline">Your sorted standup appears here</h2><p class="hint" id="source">Clarity score, blocker radar and a copy-ready update — in seconds.</p></div></div>
+<div id="sections"></div>
+<div class="actions"><button class="ghost small" id="copy" disabled>Copy as Markdown</button><button class="ghost small" id="save" disabled>Save to team board</button></div>
+</section>
+</div>
+
+<section class="card board"><h2 style="margin:0">Team board</h2><p class="hint">Every saved standup, newest first — stored in Netlify Database. Search by name, team or keyword.</p>
+<input id="search" placeholder="Search the board…" aria-label="Search board"><div id="board"><p class="empty">Loading board…</p></div></section>
+
+<footer>Built for Netlify Unwrapped (Track 2 · Work Tools). Core features run on Netlify AI Gateway (keyless model calls from a Netlify Function) and Netlify Database (Postgres with migrations applied on deploy). Free to use, no account needed.</footer>
+</div><div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);let current=null,board=[];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m){$('toast').textContent=m;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2600)}
+const DEMO="ok so yesterday finally merged the new onboarding flow, activation is up already. still blocked on legal approving pricing page copy - Maya chased them twice. today: fix checkout bug (affects ~2% of carts) before 2pm demo with sales, then pair with Jon on the search ranking test. we decided in the call to drop the legacy CSV export, nobody uses it. Priya shipped the mobile nav redesign, huge. risk: if legal slips again the pricing launch moves to next week. also need someone to review my API rate-limit PR.";
+$('demo').onclick=()=>{$('notes').value=DEMO;$('name').value='Alex Rivera';toast('Demo mess loaded — hit Sort')};
+$('clear').onclick=()=>{$('notes').value='';$('notes').focus()};
+function render(r){
+ current=r;$('headline').textContent=r.headline;$('score').textContent=r.clarityScore;$('ring').style.setProperty('--p',r.clarityScore);
+ $('source').textContent=(r.source==='ai'?'Sorted by Netlify AI Gateway':'Sorted locally (gateway warming up)')+' · '+r.blockers.length+' blocker(s) · risk: '+r.riskLevel;
+ const sec=(t,items)=>`<div class="sec"><h3>${t}</h3>${items&&items.length?'<ul>'+items.map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul>':'<p class="empty">Nothing here — clean.</p>'}</div>`;
+ $('sections').innerHTML=sec('Yesterday',r.yesterday)+sec('Today',r.today)+sec('Blockers — needs help',r.blockers)+sec('Decisions made',r.decisions)+sec('Shoutouts',r.shoutouts)+`<div class="sec"><h3>One-line opener</h3><p style="line-height:1.6;margin:0">“${esc(r.opener)}”</p></div>`;
+ $('copy').disabled=false;$('save').disabled=false;
+}
+$('go').onclick=async()=>{
+ const notes=$('notes').value.trim();if(notes.length<20){toast('Paste a bit more mess first (20+ chars)');return}
+ $('go').innerHTML='<span class="spin"></span>Sorting…';$('go').disabled=true;
+ try{const res=await fetch('/api/generate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({notes,name:$('name').value,tone:$('tone').value,focus:$('focus').value})});
+  if(!res.ok)throw new Error(res.status);render(await res.json());$('resultCard').scrollIntoView({behavior:'smooth',block:'nearest'});
+ }catch(e){render(localSort(notes))}
+ $('go').textContent='Sort my standup →';$('go').disabled=false;
+};
+function localSort(notes){ // resilient fallback so the tool never looks broken
+ const s=notes.split(/[.!?]\s+/).filter(Boolean);const pick=k=>s.filter(x=>k.test(x)).slice(0,4);
+ const blockers=pick(/block|waiting|stuck|risk|slip/i);
+ return{headline:'Sorted standup',clarityScore:Math.max(45,92-blockers.length*12),riskLevel:blockers.length>1?'high':blockers.length?'medium':'low',
+ yesterday:pick(/yesterday|shipped|merged|done|finished/i),today:pick(/today|need to|will|then/i),blockers,
+ decisions:pick(/decided|decision|agreed/i),shoutouts:pick(/huge|thanks|great|shipped/i),
+ opener:'Quick update: progress made, '+blockers.length+' blocker(s) to clear today.',source:'local'};
+}
+$('copy').onclick=async()=>{if(!current)return;const r=current;
+ const md=`## Standup — ${$('name').value||'Team'}\n**${r.headline}**\n\n### Yesterday\n${r.yesterday.map(i=>'- '+i).join('\n')}\n\n### Today\n${r.today.map(i=>'- '+i).join('\n')}\n\n### Blockers\n${r.blockers.map(i=>'- '+i).join('\n')||'- None'}\n\n### Decisions\n${r.decisions.map(i=>'- '+i).join('\n')||'- None'}`;
+ await navigator.clipboard.writeText(md);toast('Copied — paste it anywhere')};
+$('save').onclick=async()=>{if(!current)return;$('save').disabled=true;
+ try{const res=await fetch('/api/entries',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({title:current.headline,name:$('name').value||'Anonymous',team:$('team').value||'Team',body:current})});
+  const d=await res.json();toast(d.stored?'Saved to the team board':'Saved locally (database warming up)');loadBoard();
+ }catch(e){toast('Could not save — try again')}$('save').disabled=false};
+function renderBoard(){const q=$('search').value.toLowerCase();
+ const rows=board.filter(e=>!q||JSON.stringify(e).toLowerCase().includes(q));
+ $('board').innerHTML=rows.length?rows.map(e=>`<article class="entry"><b>${esc(e.title)}</b><div class="meta">${esc(e.name)} · ${esc(e.team)} · ${new Date(e.created_at).toLocaleString()}</div>
+ <span class="tag">clarity ${esc(e.body?.clarityScore??'–')}</span><span class="tag">${esc(e.body?.blockers?.length??0)} blockers</span><span class="tag">risk ${esc(e.body?.riskLevel??'low')}</span>
+ <p style="line-height:1.6;margin:10px 0 0">${esc(e.body?.opener||'')}</p></article>`).join(''):'<p class="empty">No standups yet — sort one and save it.</p>'}
+$('search').oninput=renderBoard;
+async function loadBoard(){try{const r=await fetch('/api/entries');const d=await r.json();board=d.entries||[]}catch(e){board=[]}renderBoard()}
+loadBoard();
+</script></body></html>

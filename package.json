@@ -1,0 +1,9 @@
+{
+  "name": "standup-sorted",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@netlify/database": "^2.0.4",
+    "openai": "^4.0.0"
+  }
+}
